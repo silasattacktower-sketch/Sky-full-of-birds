@@ -1,0 +1,375 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+<meta charset="UTF-8"> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<title>Sky Full of Birds - Player</title> 
+<style> 
+* { box-sizing: border-box; } 
+body { 
+  margin: 0; 
+  min-height: 100vh; 
+  font-family: Arial, Helvetica, sans-serif; 
+  background: radial-gradient(circle at 20% 20%, #2f5a9e 0%, transparent 45%), radial-gradient(circle at 80% 10%, #764b9e 0%, transparent 40%), linear-gradient(135deg, #0b172a, #1e293b 55%, #311c4d); 
+  display: flex; 
+  justify-content: center; 
+  /* Added extra bottom padding so the lyrics don't get hidden behind the corner player */
+  padding: 40px 20px 140px 20px; 
+} 
+.container { 
+  width: 100%; 
+  max-width: 750px; 
+} 
+
+/* 
+  FIX: Shrink and move player to the bottom right corner
+*/
+.player { 
+  position: fixed; 
+  bottom: 24px; 
+  right: 24px; 
+  width: 360px; /* Compact width */
+  background: #0f172a; 
+  border: 2px solid rgba(255, 255, 255, 0.2); 
+  border-radius: 16px; 
+  padding: 16px; 
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8); 
+  z-index: 100; 
+} 
+
+/* Compact header inside the corner player */
+.player-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.album-art { 
+  width: 40px; 
+  height: 40px; 
+  border-radius: 8px; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  font-size: 20px; 
+  background: linear-gradient(145deg, #55c8ff, #7b4dff); 
+} 
+.track-info {
+  flex-grow: 1;
+}
+h1 { 
+  margin: 0; 
+  font-size: 16px; 
+  color: #ffffff; 
+} 
+.artist { 
+  color: #cbd5e1; 
+  margin: 2px 0 0 0; 
+  font-size: 12px;
+} 
+
+.progress-row { 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+  color: #ffffff; 
+  font-size: 11px; 
+  font-weight: bold;
+} 
+input[type="range"] { 
+  appearance: none; 
+  width: 100%; 
+  height: 6px; 
+  border-radius: 3px; 
+  background: #475569; 
+  outline: none; 
+  cursor: pointer; 
+} 
+input[type="range"]::-webkit-slider-thumb { 
+  appearance: none; 
+  width: 14px; 
+  height: 14px; 
+  border-radius: 50%; 
+  background: #ffffff; 
+} 
+input[type="range"]::-moz-range-thumb { 
+  width: 14px; 
+  height: 14px; 
+  border: none; 
+  border-radius: 50%; 
+  background: #ffffff; 
+} 
+
+.controls { 
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+  gap: 10px; 
+  margin-top: 12px; 
+} 
+.btn-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+button { 
+  border: none; 
+  cursor: pointer; 
+  color: white; 
+  background: rgba(255,255,255,.1); 
+  width: 36px; 
+  height: 36px; 
+  border-radius: 50%; 
+  font-size: 14px; 
+  transition: .2s; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+} 
+button:hover { 
+  background: rgba(255,255,255,.25); 
+} 
+#playBtn { 
+  width: 40px; 
+  height: 40px; 
+  font-size: 16px; 
+  background: linear-gradient(135deg, #38bdf8, #818cf8); 
+} 
+.volume { 
+  display: flex; 
+  align-items: center; 
+  gap: 6px; 
+  width: 100px; 
+  color: #ffffff; 
+  font-size: 14px;
+} 
+
+/* Full-width clean lyrics section */
+.lyrics { 
+  padding: 40px; 
+  border-radius: 24px; 
+  background: #0f172a; 
+  border: 2px solid rgba(255, 255, 255, 0.15); 
+  line-height: 2; 
+  font-size: 20px; 
+  color: #f8fafc; 
+} 
+.lyrics h2 { 
+  margin-top: 0; 
+  text-align: center; 
+  font-size: 28px; 
+  margin-bottom: 35px; 
+  color: #38bdf8;
+} 
+.lyrics p { 
+  margin: 0 0 35px; 
+} 
+.chorus { 
+  padding: 25px; 
+  margin: 30px 0; 
+  border-left: 6px solid #38bdf8; 
+  background: rgba(56, 189, 248, 0.15); 
+  border-radius: 0 16px 16px 0; 
+  font-weight: bold;
+  color: #ffffff;
+} 
+.stage-direction { 
+  color: #f1f5f9; 
+  font-style: italic; 
+  font-size: 16px; 
+  text-align: center; 
+  background: rgba(255,255,255,0.1);
+  padding: 10px;
+  border-radius: 8px;
+} 
+
+/* Make it look great on mobile phones too */
+@media (max-width: 600px) { 
+  body { padding: 20px 12px 160px 12px; } 
+  .player { 
+    width: calc(100% - 24px); 
+    right: 12px; 
+    bottom: 12px; 
+  } 
+  .lyrics { padding: 25px 20px; font-size: 18px; } 
+} 
+</style> 
+</head> 
+<body> 
+<main class="container"> 
+
+<section class="player"> 
+  <div class="player-header">
+    <div class="album-art">✈️</div> 
+    <div class="track-info">
+      <h1>Sky Full of Birds</h1> 
+      <div class="artist">Audio Player</div> 
+    </div>
+  </div>
+
+  <audio id="audio" src="sky full of birds.mp3" preload="auto"></audio> 
+
+  <!-- Progress --> 
+  <div class="progress-row"> 
+    <span id="currentTime">0:00</span> 
+    <input type="range" id="progress" min="0" max="100" value="0" > 
+    <span id="duration">0:00</span> 
+  </div> 
+
+  <!-- Controls --> 
+  <div class="controls"> 
+    <div class="btn-group">
+      <button id="backBtn" title="Restart"> ↺ </button> 
+      <button id="playBtn" title="Play"> ▶ </button> 
+      <button id="forwardBtn" title="Skip 10 seconds"> +10 </button> 
+    </div>
+    <div class="volume"> 
+      🔊 <input type="range" id="volume" min="0" max="1" step="0.01" value="1" title="Volume" > 
+    </div> 
+  </div> 
+</section> 
+
+<section class="lyrics"> 
+<h2>Lyrics</h2> 
+<p> 
+You’ve got two working eyes, Ethan, it’s true...<br> 
+But frankly, we think that’s embarrassing for you.<br> 
+You’re squinting at the clouds, looking for a sign,<br> 
+While we’re in the cockpit sipping on some wine.<br> 
+Why rely on vision, why rely on sight?<br> 
+When you can stumble blindly through the night? 
+</p> 
+<div class="chorus"> 
+<strong>[Chorus]</strong><br><br> 
+'Cause it’s a sky, it’s a sky full of birds, Ethan...<br> 
+And we hit them because we cannot see!<br> 
+Yeah, it’s a sky, it’s a sky full of radio towers,<br> 
+But we navigate by pure philosophy! 
+</div> 
+<p class="stage-direction"> 
+[Upbeat, euphoric synth pulse kicks in gently, sounding way too inspirational for the lyrics] 
+</p> 
+<p> 
+<strong>[Verse 2]</strong><br><br> 
+And you can trust our training, don't you be afraid,<br> 
+We’ve got the finest flight instructor ever made.<br> 
+Silas Abdul is his name, a man of visual grace,<br> 
+The only guy with working eyes inside this chaotic place.<br> 
+He’s only clipped a few high-rises in New York, New York,<br> 
+He pops the emergency exit like a bottle of cork!<br> 
+If a man who can see keeps hitting the Chrysler dome,<br> 
+Then close your eyes, Ethan, and let the vibes take you home! 
+</p> 
+<div class="chorus"> 
+<strong>[Chorus]</strong><br><br> 
+'Cause it’s a sky, it’s a sky full of hazards, Ethan...<br> 
+And we’re aiming directly for the blue!<br> 
+Yeah, it’s a sky, it’s a sky full of oncoming traffic,<br> 
+But we’re saving a co-pilot seat for you! 
+</div> 
+<p> 
+<strong>[Bridge]</strong><br><br> 
+Just think about it, Ethan...<br> 
+No more traffic lights. No more depth perception.<br> 
+Just you, a multi-million dollar aircraft,<br> 
+And Silas shouting "My bad!" over the intercom.<br> 
+It’s beautiful, really. 
+</p> 
+<p class="stage-direction"> 
+[Music drops to just an echoing piano and a dramatic, soft bass heartbeat] 
+</p> 
+<p> 
+<strong>[Drop / Climax]</strong><br><br> 
+Oh, Ethan! Turn off the landing lights tonight!<br> 
+We’re gonna pray our way through the starlight!<br> 
+Silas is at the wheel... kind of! 
+</p> 
+<p class="stage-direction"> 
+[Huge, emotional acoustic guitar and synth explosion] 
+</p> 
+<p> 
+<strong>[Outro]</strong><br><br> 
+Yeah, it's a sky full of things we can’t see...<br> 
+Please join the association, Ethan.<br> 
+We need someone to tell us where the hangar is.<br> 
+Seriously, we've been on the tarmac for three days. 
+</p> 
+<p class="stage-direction"> 
+[Music fades back into a solitary, echoing piano] 
+</p> 
+</section> 
+</main> 
+
+<script> 
+const audio = document.getElementById("audio"); 
+const playBtn = document.getElementById("playBtn"); 
+const backBtn = document.getElementById("backBtn"); 
+const forwardBtn = document.getElementById("forwardBtn"); 
+const progress = document.getElementById("progress"); 
+const volume = document.getElementById("volume"); 
+const currentTime = document.getElementById("currentTime"); 
+const duration = document.getElementById("duration"); 
+
+function formatTime(seconds) { 
+  if (!isFinite(seconds)) return "0:00"; 
+  const minutes = Math.floor(seconds / 60); 
+  const secs = Math.floor(seconds % 60); 
+  return `${minutes}:${secs.toString().padStart(2, "0")}`; 
+} 
+
+function initAudio() {
+  if(audio.duration) {
+    duration.textContent = formatTime(audio.duration);
+  }
+}
+
+playBtn.addEventListener("click", () => { 
+  if (audio.paused) { 
+    audio.play().catch(error => {
+      console.log("Playback blocked or file missing.");
+    }); 
+  } else { 
+    audio.pause(); 
+  } 
+}); 
+
+audio.addEventListener("play", () => { playBtn.textContent = "❚❚"; }); 
+audio.addEventListener("pause", () => { playBtn.textContent = "▶"; }); 
+audio.addEventListener("loadedmetadata", initAudio);
+audio.addEventListener("durationchange", initAudio);
+
+audio.addEventListener("timeupdate", () => { 
+  if (audio.duration) { 
+    progress.value = (audio.currentTime / audio.duration) * 100; 
+  } 
+  currentTime.textContent = formatTime(audio.currentTime); 
+}); 
+
+progress.addEventListener("input", () => { 
+  if (audio.duration) { 
+    audio.currentTime = (progress.value / 100) * audio.duration; 
+  } 
+}); 
+
+volume.addEventListener("input", () => { audio.volume = volume.value; }); 
+
+backBtn.addEventListener("click", () => { 
+  audio.currentTime = 0; 
+  audio.play().catch(()=>{}); 
+}); 
+
+forwardBtn.addEventListener("click", () => { 
+  if (audio.duration) {
+    audio.currentTime = Math.min(audio.currentTime + 10, audio.duration); 
+  }
+}); 
+
+audio.addEventListener("ended", () => { 
+  playBtn.textContent = "▶"; 
+  progress.value = 0; 
+}); 
+
+setTimeout(initAudio, 1000);
+</script> 
+</body> 
+</html>
